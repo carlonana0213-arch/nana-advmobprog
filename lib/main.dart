@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 void main() {
   runApp(
+    //App State 
     ChangeNotifierProvider(
       create: (context) => ThemeModel(),
       child: const MyApp(),
@@ -11,7 +12,7 @@ void main() {
 }
 
 
-/// This is App State 
+
 class ThemeModel extends ChangeNotifier {
   bool _isDark = false;
 
@@ -23,7 +24,7 @@ class ThemeModel extends ChangeNotifier {
   }
 }
 
-/// Root widget of the application.
+/// Root 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -55,7 +56,7 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   int _counter = 0;
-
+//ephemeral state
   void _incrementCounter() {
     setState(() {
       _counter++;
