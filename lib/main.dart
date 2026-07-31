@@ -1,116 +1,95 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'providers/movieProvider.dart';
+import 'pages/movieListPage.dart';
+import 'pages/favouritesPage.dart';
+
 void main() {
   runApp(
-    //App State 
     ChangeNotifierProvider(
-      create: (context) => ThemeModel(),
+      create: (_) => MovieProvider(),
       child: const MyApp(),
     ),
   );
 }
 
-
-
-class ThemeModel extends ChangeNotifier {
-  bool _isDark = false;
-
-  bool get isDark => _isDark;
-
-  void toggleTheme() {
-    _isDark = !_isDark;
-    notifyListeners();
-  }
-}
-
-/// Root 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final themeModel = Provider.of<ThemeModel>(context);
-
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Combined States',
-
-      theme: ThemeData.light(),
-      darkTheme: ThemeData.dark(),
-
-      themeMode:
-          themeModel.isDark ? ThemeMode.dark : ThemeMode.light,
-
-      home: const MyHomePage(),
+      title: 'Movie Favorites',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.red,
+        ),
+        useMaterial3: true,
+      ),
+      home: const HomePage(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key});
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-//ephemeral state
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
+class _HomePageState extends State<HomePage> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _pages = const [
+    MovieListPage(),
+    FavoritesPage(),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final themeModel = Provider.of<ThemeModel>(context);
+ 
+    final movieProvider = Provider.of<MovieProvider>(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Combined States"),
-
-        actions: [
-          Row(
-            children: [
-              
-              Switch(
-                value: themeModel.isDark,
-                onChanged: (value) {
-                  themeModel.toggleTheme();
-                },
-              ),
-            
-              const SizedBox(width: 10),
-            ],
-          ),
-        ],
-      ),
-
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              "You have pressed the button this many times:",
-              style: TextStyle(fontSize: 18),
-            ),
-
-            const SizedBox(height: 15),
-
-            Text(
-              "$_counter",
-              style: Theme.of(context).textTheme.displayMedium,
-            ),
-          ],
+        centerTitle: true,
+        title: Text(
+          _selectedIndex == 0
+              ? "Movie List"
+              : "Favorite Movies",
         ),
       ),
 
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: "Increment Counter",
-        child: const Icon(Icons.add),
+      body: _pages[_selectedIndex],
+
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        destinations: [
+
+          const NavigationDestination(
+            icon: Icon(Icons.movie),
+            label: "Movies",
+          ),
+
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: movieProvider.favoriteCount > 0,
+              label: Text(
+                movieProvider.favoriteCount.toString(),
+              ),
+              child: const Icon(Icons.favorite),
+            ),
+            label: "Favorites",
+          ),
+        ],
+        onDestinationSelected: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
       ),
     );
   }
